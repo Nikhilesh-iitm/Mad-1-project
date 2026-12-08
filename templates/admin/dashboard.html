@@ -1,5 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Admin Dashboard</h3>
-<p>Welcome, {{ current_user.name }}. (Features coming in the next steps.)</p>
+<h3 class="mb-3">Admin Dashboard</h3>
+{% if pending %}
+  <div class="alert alert-warning">
+    {{ pending }} examiner(s) waiting for approval.
+    <a href="{{ url_for('admin.examiners') }}">Review</a>
+  </div>
+{% endif %}
+<div class="row g-3">
+  {% for label, value in counts.items() %}
+  <div class="col-6 col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <h2>{{ value }}</h2><div class="text-muted">{{ label }}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
 {% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ "Edit" if course else "New" }} course</h3>
+<form method="post" class="col-md-6">
+  <div class="mb-3"><label class="form-label">Course code</label>
+    <input name="code" class="form-control" value="{{ data.get('code', '') }}" required></div>
+  <div class="mb-3"><label class="form-label">Course name</label>
+    <input name="name" class="form-control" value="{{ data.get('name', '') }}" required></div>
+  <div class="mb-3"><label class="form-label">Description</label>
+    <textarea name="description" class="form-control" rows="3">{{ data.get('description') or '' }}</textarea></div>
+  <div class="mb-3"><label class="form-label">Status</label>
+    <select name="status" class="form-select">
+      {% for s in ["Active", "Inactive"] %}
+        <option {{ "selected" if data.get('status', 'Active') == s }}>{{ s }}</option>
+      {% endfor %}
+    </select></div>
+  <button class="btn btn-primary">Save</button>
+  <a class="btn btn-link" href="{{ url_for('admin.courses') }}">Cancel</a>
+</form>
+{% endblock %}

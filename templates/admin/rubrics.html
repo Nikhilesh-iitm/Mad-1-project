@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Rubric</h3>
+<p class="text-muted">{{ exam.name }} - maximum marks {{ exam.max_marks }}</p>
+{% if total != exam.max_marks %}
+  <div class="alert alert-warning">Criteria total {{ total }} marks, but the examination is out of {{ exam.max_marks }}.</div>
+{% endif %}
+<table class="table table-striped">
+  <thead><tr><th>Criterion</th><th>Max marks</th><th>Weightage</th><th>Description</th><th></th></tr></thead>
+  <tbody>
+  {% for r in exam.rubrics %}
+    <tr>
+      <td>{{ r.criterion }}</td><td>{{ r.max_marks }}</td><td>{{ r.weightage }}</td><td>{{ r.description }}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.rubric_edit', rubric_id=r.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('admin.rubric_delete', rubric_id=r.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No criteria yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">Add criterion</h5>
+<form method="post" class="row g-2">
+  <div class="col-md-3"><input name="criterion" class="form-control" placeholder="Criterion" required></div>
+  <div class="col-md-2"><input type="number" min="1" name="max_marks" class="form-control" placeholder="Max marks" required></div>
+  <div class="col-md-2"><input type="number" step="0.1" min="0.1" name="weightage" class="form-control" placeholder="Weightage"></div>
+  <div class="col-md-3"><input name="description" class="form-control" placeholder="Description"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+</form>
+<a class="btn btn-link mt-3" href="{{ url_for('admin.exams') }}">Back to examinations</a>
+{% endblock %}

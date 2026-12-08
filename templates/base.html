@@ -10,6 +10,14 @@
 <nav class="navbar navbar-dark bg-dark mb-4">
   <div class="container">
     <a class="navbar-brand" href="/">EMP</a>
+    {% if current_user.is_authenticated and current_user.role == "admin" %}
+      <div class="me-auto ms-3">
+        <a class="text-light me-3" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        <a class="text-light me-3" href="{{ url_for('admin.courses') }}">Courses</a>
+        <a class="text-light me-3" href="{{ url_for('admin.exams') }}">Exams</a>
+        <a class="text-light me-3" href="{{ url_for('admin.examiners') }}">Examiners</a>
+      </div>
+    {% endif %}
     {% if current_user.is_authenticated %}
       <span class="text-light">{{ current_user.name }} ({{ current_user.role }})
         <a class="btn btn-sm btn-outline-light ms-3" href="{{ url_for('auth.logout') }}">Logout</a>

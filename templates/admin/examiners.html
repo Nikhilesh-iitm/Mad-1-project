@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Examiners</h3>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for u in examiners %}
+    <tr>
+      <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.department }}</td><td>{{ u.contact }}</td>
+      <td>
+        {% if not u.is_approved %}<span class="badge bg-warning text-dark">Pending</span>
+        {% elif u.active %}<span class="badge bg-success">Active</span>
+        {% else %}<span class="badge bg-secondary">Deactivated</span>{% endif %}
+      </td>
+      <td class="text-end">
+        {% if not u.is_approved %}
+          <form method="post" action="{{ url_for('admin.examiner_approve', user_id=u.id) }}" class="d-inline">
+            <button class="btn btn-sm btn-success">Approve</button></form>
+        {% else %}
+          <form method="post" action="{{ url_for('admin.examiner_toggle', user_id=u.id) }}" class="d-inline">
+            <button class="btn btn-sm btn-outline-secondary">{{ "Deactivate" if u.active else "Activate" }}</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No examiners registered.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
