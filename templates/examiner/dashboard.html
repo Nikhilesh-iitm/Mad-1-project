@@ -1,5 +1,65 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Examiner Dashboard</h3>
-<p>Welcome, {{ current_user.name }}. (Features coming in the next steps.)</p>
+<h3 class="mb-3">Examiner Dashboard</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ exams|length }}</h2><div class="text-muted">Assigned exams</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ slots|length }}</h2><div class="text-muted">Slots created</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ booked_students }}</h2><div class="text-muted">Students booked</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ pending|length }}</h2><div class="text-muted">Pending evaluations</div></div></div></div>
+</div>
+
+<h5>Assigned examinations</h5>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Exam</th><th>Course</th><th>Status</th><th>Slot creation window</th><th></th></tr></thead>
+  <tbody>
+  {% for e in exams %}
+    <tr>
+      <td>{{ e.name }}</td><td>{{ e.course.code }}</td><td>{{ e.status }}</td>
+      <td>{{ e.slot_create_start }} to {{ e.slot_create_end }}
+        {% if slot_creation_open(e) %}<span class="badge bg-success">Open</span>{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-primary" href="{{ url_for('examiner.exam_slots', exam_id=e.id) }}">Manage slots</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No examinations assigned to you yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">My slots</h5>
+<table class="table table-striped">
+  <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Booked</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slots %}
+    <tr>
+      <td>{{ s.exam.name }}</td><td>{{ s.date }}</td>
+      <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.capacity - s.available_seats }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('examiner.slot_students', slot_id=s.id) }}">Students</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No slots yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">Pending evaluations</h5>
+<table class="table table-striped">
+  <thead><tr><th>Student</th><th>Exam</th><th>Slot</th><th></th></tr></thead>
+  <tbody>
+  {% for b in pending %}
+    <tr>
+      <td>{{ b.student.name }}</td><td>{{ b.exam.name }}</td>
+      <td>{{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-success" href="{{ url_for('examiner.evaluate', booking_id=b.id) }}">Evaluate</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-center text-muted">Nothing pending.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

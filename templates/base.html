@@ -18,6 +18,11 @@
         <a class="text-light me-3" href="{{ url_for('admin.examiners') }}">Examiners</a>
       </div>
     {% endif %}
+    {% if current_user.is_authenticated and current_user.role == "examiner" %}
+      <div class="me-auto ms-3">
+        <a class="text-light me-3" href="{{ url_for('examiner.dashboard') }}">Dashboard</a>
+      </div>
+    {% endif %}
     {% if current_user.is_authenticated %}
       <span class="text-light">{{ current_user.name }} ({{ current_user.role }})
         <a class="btn btn-sm btn-outline-light ms-3" href="{{ url_for('auth.logout') }}">Logout</a>

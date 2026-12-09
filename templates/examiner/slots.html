@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Slots - {{ exam.name }}</h3>
+<p class="text-muted">
+  {{ exam.course.code }} | Status: {{ exam.status }} |
+  Slot creation: {{ exam.slot_create_start }} to {{ exam.slot_create_end }} |
+  Booking starts: {{ exam.booking_start }}
+</p>
+
+<table class="table table-striped align-middle">
+  <thead><tr><th>Date</th><th>Time</th><th>Capacity</th><th>Available</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slots %}
+    <tr>
+      <td>{{ s.date }}</td>
+      <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.capacity }}</td><td>{{ s.available_seats }}</td><td>{{ s.status }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('examiner.slot_students', slot_id=s.id) }}">Students</a>
+        {% if editable and not s.bookings %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('examiner.slot_edit', slot_id=s.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('examiner.slot_delete', slot_id=s.id) }}" class="d-inline"
+                onsubmit="return confirm('Remove this slot?')">
+            <button class="btn btn-sm btn-outline-danger">Remove</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted">You have not created any slots for this examination.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">Create a slot</h5>
+{% if can_create %}
+<form method="post" class="row g-2">
+  <div class="col-md-3"><input type="date" name="date" class="form-control" required></div>
+  <div class="col-md-2"><input type="time" name="start_time" class="form-control" required></div>
+  <div class="col-md-2"><input type="time" name="end_time" class="form-control" required></div>
+  <div class="col-md-3"><input type="number" min="1" name="capacity" class="form-control" placeholder="Max students" required></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Create</button></div>
+</form>
+{% else %}
+  <div class="alert alert-info">Slot creation is not open for this examination right now.</div>
+{% endif %}
+<a class="btn btn-link mt-3" href="{{ url_for('examiner.dashboard') }}">Back to dashboard</a>
+{% endblock %}

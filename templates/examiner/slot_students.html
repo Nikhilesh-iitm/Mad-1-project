@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Students in slot</h3>
+<p class="text-muted">{{ slot.exam.name }} | {{ slot.date }} | {{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</p>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Student</th><th>Email</th><th>Booking</th><th>Marks</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td>{{ b.student.name }}</td><td>{{ b.student.email }}</td><td>{{ b.status }}</td>
+      <td>{% if b.evaluation %}{{ b.evaluation.total_marks }} / {{ slot.exam.max_marks }}{% else %}Not evaluated{% endif %}</td>
+      <td class="text-end">
+        {% if b.evaluation and b.evaluation.published %}
+          <span class="badge bg-secondary">Published</span>
+        {% else %}
+          <a class="btn btn-sm btn-success" href="{{ url_for('examiner.evaluate', booking_id=b.id) }}">
+            {{ "Edit evaluation" if b.evaluation else "Evaluate" }}</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No students have booked this slot.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-link" href="{{ url_for('examiner.exam_slots', exam_id=slot.exam_id) }}">Back to slots</a>
+{% endblock %}
