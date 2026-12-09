@@ -283,3 +283,17 @@ def examiner_toggle(user_id):
     db.session.commit()
     flash(f"{user.name} is now {'active' if user.active else 'deactivated'}.", "success")
     return redirect(url_for("admin.examiners"))
+
+
+@admin_bp.route("/exams/<int:exam_id>/publish", methods=["POST"])
+@role_required("admin")
+def exam_publish(exam_id):
+    exam = db.session.get(Exam, exam_id) or abort(404)
+    count = 0
+    for b in Booking.query.filter_by(exam_id=exam.id):
+        if b.evaluation and not b.evaluation.published:
+            b.evaluation.published = True
+            count += 1
+    db.session.commit()
+    flash(f"Published {count} result(s) for '{exam.name}'.", "success")
+    return redirect(url_for("admin.exams"))

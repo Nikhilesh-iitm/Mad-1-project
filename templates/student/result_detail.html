@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ booking.exam.name }}</h3>
+<p class="text-muted">{{ booking.exam.course.code }} | {{ booking.slot.date }} | Examiner: {{ booking.slot.examiner.name }}</p>
+<h4>Total: {{ evaluation.total_marks }} / {{ booking.exam.max_marks }}</h4>
+<table class="table col-md-6">
+  <thead><tr><th>Criterion</th><th>Marks</th></tr></thead>
+  <tbody>
+  {% for s in evaluation.scores %}
+    <tr><td>{{ s.rubric.criterion }}</td><td>{{ s.marks }} / {{ s.rubric.max_marks }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<h5>Remarks</h5>
+<p>{{ evaluation.remarks or "No remarks." }}</p>
+<a class="btn btn-link" href="{{ url_for('student.results') }}">Back to results</a>
+{% endblock %}

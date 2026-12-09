@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Results</h3>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Exam</th><th>Course</th><th>Date</th><th>Marks</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td>{{ b.exam.name }}</td><td>{{ b.exam.course.code }}</td><td>{{ b.slot.date }}</td>
+      <td>{{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.result_detail', booking_id=b.id) }}">Details and feedback</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No results have been published yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

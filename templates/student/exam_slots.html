@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ exam.name }}</h3>
+<p class="text-muted">{{ exam.course.code }} - {{ exam.exam_type }} | {{ exam.duration }} min | {{ exam.max_marks }} marks |
+  Booking: {{ exam.booking_start }} to {{ exam.booking_end }}</p>
+
+{% if my_booking %}
+  <div class="alert alert-success">You already have a booking for this examination on
+    {{ my_booking.slot.date }} at {{ my_booking.slot.start_time.strftime('%H:%M') }}.</div>
+{% elif not can_book %}
+  <div class="alert alert-info">Booking is not open for this examination right now.</div>
+{% endif %}
+
+<table class="table table-striped align-middle">
+  <thead><tr><th>Date</th><th>Time</th><th>Examiner</th><th>Seats left</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for s in slots %}
+    <tr>
+      <td>{{ s.date }}</td>
+      <td>{{ s.start_time.strftime('%H:%M') }} - {{ s.end_time.strftime('%H:%M') }}</td>
+      <td>{{ s.examiner.name }}</td><td>{{ s.available_seats }} / {{ s.capacity }}</td><td>{{ s.status }}</td>
+      <td class="text-end">
+        {% if can_book and not my_booking and s.status == "Available" %}
+          <form method="post" action="{{ url_for('student.book', slot_id=s.id) }}">
+            <button class="btn btn-sm btn-primary">Book</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-center text-muted">No slots available yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-link" href="{{ url_for('student.exams') }}">Back to examinations</a>
+{% endblock %}

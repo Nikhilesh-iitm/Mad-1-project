@@ -1,5 +1,63 @@
 {% extends "base.html" %}
 {% block content %}
-<h3>Student Dashboard</h3>
-<p>Welcome, {{ current_user.name }}. (Features coming in the next steps.)</p>
+<h3 class="mb-3">Student Dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ open_exams|length }}</h2><div class="text-muted">Exams open for booking</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ available_slots }}</h2><div class="text-muted">Available slots</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ upcoming|length }}</h2><div class="text-muted">Upcoming examinations</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+    <h2>{{ results|length }}</h2><div class="text-muted">Published results</div></div></div></div>
+</div>
+
+<h5>Available examinations</h5>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Exam</th><th>Course</th><th>Type</th><th>Booking until</th><th></th></tr></thead>
+  <tbody>
+  {% for e in open_exams %}
+    <tr>
+      <td>{{ e.name }}</td><td>{{ e.course.code }}</td><td>{{ e.exam_type }}</td><td>{{ e.booking_end }}</td>
+      <td class="text-end">
+        {% if e.id in booked_ids %}<span class="badge bg-success">Booked</span>
+        {% else %}<a class="btn btn-sm btn-primary" href="{{ url_for('student.exam_slots', exam_id=e.id) }}">View slots</a>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted">No examinations are open for booking.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">Upcoming examinations</h5>
+<table class="table table-striped">
+  <thead><tr><th>Exam</th><th>Date</th><th>Time</th><th>Examiner</th></tr></thead>
+  <tbody>
+  {% for b in upcoming %}
+    <tr>
+      <td>{{ b.exam.name }}</td><td>{{ b.slot.date }}</td>
+      <td>{{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}</td>
+      <td>{{ b.slot.examiner.name }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-center text-muted">Nothing booked.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">Published results</h5>
+<table class="table table-striped">
+  <thead><tr><th>Exam</th><th>Marks</th><th></th></tr></thead>
+  <tbody>
+  {% for b in results %}
+    <tr>
+      <td>{{ b.exam.name }}</td><td>{{ b.evaluation.total_marks }} / {{ b.exam.max_marks }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('student.result_detail', booking_id=b.id) }}">View</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="text-center text-muted">No results published yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

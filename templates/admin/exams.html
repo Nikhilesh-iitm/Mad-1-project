@@ -31,6 +31,9 @@
         <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.exam_examiners', exam_id=e.id) }}">Examiners ({{ e.assignments|length }})</a>
         <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.rubrics', exam_id=e.id) }}">Rubric ({{ e.rubrics|length }})</a>
         <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.exam_form', exam_id=e.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('admin.exam_publish', exam_id=e.id) }}" class="d-inline">
+          <button class="btn btn-sm btn-outline-success">Publish results</button>
+        </form>
         <form method="post" action="{{ url_for('admin.exam_delete', exam_id=e.id) }}" class="d-inline"
               onsubmit="return confirm('Delete this examination?')">
           <button class="btn btn-sm btn-outline-danger">Delete</button>
